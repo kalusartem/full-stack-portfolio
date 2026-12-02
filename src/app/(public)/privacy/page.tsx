@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 15, 2026">
+    <LegalPage title="Privacy Policy" updated="December 1, 2026">
       <p className="mt-6 text-soft">
         This is the portfolio site of {site.name}, operated by Mokahub LLC (&ldquo;Mokahub&rdquo;, &ldquo;I&rdquo;, &ldquo;me&rdquo;). It collects very little. This page explains what, why, and
         who else touches it.
@@ -41,20 +41,40 @@ export default function PrivacyPage() {
             never leaves your device.
           </li>
         </ul>
-        <p>There are no advertising or analytics trackers on this site.</p>
+        <p>
+          <strong>Analytics:</strong> see the Analytics section below. There are no advertising trackers on this site.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Analytics">
+        <p>
+          The public pages of this site use Google Analytics, a web analytics service provided by Google LLC. It sets
+          cookies in your browser and collects the pages you view, your approximate location, your device and browser
+          details, and a pseudonymous identifier. I use it for traffic statistics only, not for advertising. Google
+          processes this data under{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
+            Google&apos;s privacy policy
+          </a>
+          . You can opt out with the{" "}
+          <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noreferrer">
+            Google Analytics opt-out browser add-on
+          </a>
+          . The admin and sign-in pages do not use Google Analytics.
+        </p>
       </LegalSection>
 
       <LegalSection title="Cookies">
         <p>
-          Visitors get no tracking cookies. Cookies are set only for the sign-in session of the site owner&apos;s admin
-          area. The Cloudflare Turnstile captcha on the contact form may also use functional storage to work. All of this
-          is strictly functional, so no consent banner is shown.
+          Google Analytics sets cookies to tell visits and visitors apart for statistics. Other cookies are set only for
+          the sign-in session of the site owner&apos;s admin area. The Cloudflare Turnstile captcha on the contact form
+          may also use functional storage to work.
         </p>
       </LegalSection>
 
       <LegalSection title="Who processes data">
         <ul>
           <li>Cloudflare: hosting and the Turnstile captcha.</li>
+          <li>Google: Google Analytics (traffic statistics).</li>
           <li>Resend: delivers your contact message to my inbox by email.</li>
           <li>Supabase: stores project content and the admin sign-in. Contact form messages are not stored there.</li>
         </ul>
