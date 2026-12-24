@@ -13,7 +13,8 @@ const BASE_COLUMNS = "id,title,description,tags,live_url,repo_url,image_url,imag
 // Postgres "undefined_column": the show_on_home migration hasn't been run on this database yet.
 const UNDEFINED_COLUMN = "42703";
 
-// Public, read-only fetch of every project, newest first. Uploaded images win over a pasted image_url.
+// Public, read-only fetch of every published project (drafts stay in the admin), newest first. Uploaded images win over
+// a pasted image_url.
 export async function getProjects(): Promise<{ projects: Project[]; errorMessage?: string }> {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -21,7 +22,12 @@ export async function getProjects(): Promise<{ projects: Project[]; errorMessage
   );
 
   const query = (columns: string) =>
-    supabase.from("projects").select(columns).order("created_at", { ascending: false }).returns<ProjectRow[]>();
+    supabase
+      .from("projects")
+      .select(columns)
+      .eq("is_published", true)
+      .order("created_at", { ascending: false })
+      .returns<ProjectRow[]>();
 
   let { data, error } = await query(`${BASE_COLUMNS},show_on_home`);
   if (error?.code === UNDEFINED_COLUMN) ({ data, error } = await query(BASE_COLUMNS));

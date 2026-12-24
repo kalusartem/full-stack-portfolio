@@ -27,7 +27,11 @@ export async function proxy(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // The admin pages call /api/admin with fetch, which would follow a redirect and get a page's HTML instead of an error.
+  const isApi = req.nextUrl.pathname.startsWith("/api/");
+
   if (!user) {
+    if (isApi) return NextResponse.json({ error: "Your session has expired. Sign in again." }, { status: 401 });
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
@@ -41,6 +45,7 @@ export async function proxy(req: NextRequest) {
     .maybeSingle();
 
   if (error || !profile?.is_admin) {
+    if (isApi) return NextResponse.json({ error: "This account is not an admin." }, { status: 403 });
     const url = req.nextUrl.clone();
     url.pathname = "/"; // or "/login"
     return NextResponse.redirect(url);
@@ -62,7 +67,7 @@ export async function proxy(req: NextRequest) {
           return out;
         };
 
-        if (pathname.startsWith("/api/")) {
+        if (isApi) {
           return withCookies(NextResponse.json({ error: "mfa_required" }, { status: 403 }));
         }
 

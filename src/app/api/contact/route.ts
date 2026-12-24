@@ -5,6 +5,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
+/** The Origin header's host, or null when it isn't a URL (browsers send the word "null" from sandboxed pages). */
+function originHost(origin: string) {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
 async function verifyTurnstile(token: string, ip: string | null) {
   const body = new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY!, response: token });
   if (ip) body.set("remoteip", ip);
@@ -24,7 +33,7 @@ export async function POST(req: Request) {
 
   // Only accept submissions from this site.
   const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== req.headers.get("host")) return fail("Forbidden", 403);
+  if (origin && originHost(origin) !== req.headers.get("host")) return fail("Forbidden", 403);
 
   let input: Record<string, unknown>;
   try {
@@ -32,6 +41,7 @@ export async function POST(req: Request) {
   } catch {
     return fail("Invalid request.", 400);
   }
+  if (!input || typeof input !== "object") return fail("Invalid request.", 400);
 
   // Honeypot: real users never fill this in. Pretend success so bots learn nothing.
   if (typeof input.website === "string" && input.website) return NextResponse.json({ ok: true });

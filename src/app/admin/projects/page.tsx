@@ -245,7 +245,7 @@ export default function AdminProjectsPage() {
       if (!res.ok) {
         const text = await res.text();
         setMsg(`Image upload error: ${text || res.statusText}`);
-        return;
+        return undefined;
       }
 
       const json = (await res.json()) as { path: string };
@@ -255,10 +255,17 @@ export default function AdminProjectsPage() {
   };
 
   const save = async () => {
-    const uploadedPath = await saveFile();
-    const file = imageFile?.file;
-
     setMsg("");
+
+    if (!form.title.trim() || !form.description.trim()) {
+      setMsg("Title and description are required.");
+      return;
+    }
+
+    // undefined: the upload failed. Stop with its error showing and the form as it is, so nothing is half saved.
+    const uploadedPath = await saveFile();
+    if (uploadedPath === undefined) return;
+    const file = imageFile?.file;
 
     const payload = {
       title: form.title.trim(),
@@ -271,13 +278,8 @@ export default function AdminProjectsPage() {
       sort_order: Number(form.sort_order) || 0,
       ...(homeColumnReady && { show_on_home: form.show_on_home }),
       image_name: file?.name,
-      image_path: file?.type ? uploadedPath : imageFile?.path,
+      image_path: uploadedPath ?? imageFile?.path,
     };
-
-    if (!payload.title || !payload.description) {
-      setMsg("Title and description are required.");
-      return;
-    }
 
     const res = await fetch("/api/admin/projects", {
       method: "POST",
@@ -290,9 +292,8 @@ export default function AdminProjectsPage() {
       return;
     }
 
-    if (file?.type && payload.image_path !== imageFile?.path) {
-      await deleteImage(imageFile?.path || "");
-    }
+    // The old picture goes only now that the project points at the new one.
+    if (uploadedPath && imageFile?.path) await deleteImage(imageFile.path);
 
     reset();
     await load();
